@@ -127,17 +127,66 @@ Five TradingView Pine v5 files live in [`pine/`](pine/). The three nominated can
 
 ## How this was built with Grok
 
-This lab was built with **Grok Bot** as a research partner: designing the tests, writing and running the backtester and the evaluation simulator, searching the variant grid, documenting failures, and packaging this public repository. Grok does not place trades, and nothing here is a claim that Grok (or I) found a reliable edge.
+This lab was built with **Grok Bot** as a research partner: designing the tests, writing and running the backtester and the evaluation simulator, searching the variant grid, documenting failures, and packaging this public repository. The repository also includes a **Grok research agent** (`python -m propfirm_lab.grok_agent`) that turns the committed results into a prompt, asks Grok for a research note plus 3–5 new variant specs, validates those specs, and runs them through the same evaluation simulator. Grok does not place trades, and nothing here is a claim that Grok (or I) found a reliable edge.
 
-The next step is to use the **Grok API** more directly, which is the first item on the roadmap.
+## Grok research agent
+
+The agent has two equivalent ways to talk to Grok. Both use the same prompt and the same validation / backtest path. **Grok's proposals are hypotheses to test, not edges.**
+
+### 1. Manual mode (no API key)
+
+Writes a self-contained prompt (well under 2,000 words) and stops. Paste that prompt into Grok at [grok.com](https://grok.com) or in the X app, save the full reply, and ingest it:
+
+```bash
+python -m propfirm_lab.grok_agent --mode manual
+# then, after you save Grok's reply to a file:
+python -m propfirm_lab.grok_agent --ingest path/to/reply.md
+```
+
+The prompt asks Grok to put the note and the specs in **one fenced JSON block**. The ingest step is tolerant of extra prose around that block. Outputs are marked `source: grok.com chat (manual)` with the date, and land in `results/grok_runs/<YYYY-MM-DD>/`:
+
+- `prompt.md` — the exact prompt that was sent
+- `reply.md` — a copy of the saved reply
+- `note.md` — Grok's research note, plus a short backtest table
+- `proposals.json` — validated (and any rejected) specs
+- `results.json` — evaluation of each valid proposal on the out-of-sample split
+
+If no historical 5-minute grid is present (this repository does not ship market data), the agent builds a **synthetic no-edge sample** so the plumbing can be checked. Those numbers are not market results. With a local grid (see `data/README.md`), the same proposals are scored on the real out-of-sample window.
+
+### 2. API mode (optional)
+
+If you have an xAI API key, the same prompt can be sent to the OpenAI-compatible Chat Completions endpoint at `https://api.x.ai/v1`, using **grok-4.7** (the model [docs.x.ai](https://docs.x.ai/docs/models) recommended for this kind of work as of 7 Dec 2026) and structured JSON output when the API accepts it.
+
+```bash
+export XAI_API_KEY=...          # environment only; never commit it. .env is git-ignored
+python -m propfirm_lab.grok_agent --mode api
+```
+
+The key is read from `XAI_API_KEY` only. It is never printed, logged, or written to disk. Without a key, `--mode api` exits with a short message pointing you back to manual mode. `--dry-run` uses a recorded fixture and needs no key (that is how the tests run offline).
+
+`bash scripts/grok_research.sh` is a thin wrapper around the same module.
+
+### First run (7 Dec 2026, grok.com chat)
+
+The prompt was pasted into Grok at grok.com / the X app. This run did **not** use the xAI API. Five proposals were validated with no edits and backtested on the same historical out-of-sample window as T1–T3 (2018-01-02 to 2026-11-30). Full table and takeaway: [`results/grok_runs/2026-12-07/README.md`](results/grok_runs/2026-12-07/README.md).
+
+| ID | Spec | OOS pass % | Zero-edge % | Conservative % | Median sessions | Pass in ≤3 % | OOS expectancy |
+|---|---|---:|---:|---:|---:|---:|---:|
+| G1 | NQ drive (4-bar) | 40.1 | 28.8 | 33.3 | 17 | 0.5 | 0.129R |
+| G2 | NQ gap fade | 16.7 | 15.7 | 15.0 | 25 | 0.0 | 0.023R |
+| G3 | NQ London sweep | 21.6 | 17.3 | 18.2 | 19 | 0.1 | 0.059R |
+| G4 | GC OR fade | 18.9 | 26.4 | 15.4 | 12 | 0.2 | −0.061R |
+| G5 | NQ NFP-only fade | 1.2 | 0.0 | 1.2 | 55 | 0.0 | 0.194R |
+
+> G1 posted a 40.1% pass rate — essentially the same as the published T1 at 39.9%, and still only about 11 points above its zero-edge benchmark. G4, a gold opening-range fade, lost after costs and passed *less* often than a zero-edge version of the same trades. Nothing in this set reliably passes in two or three days. These are hypotheses, not edges.
+
+![Pass rates of the five Grok proposals versus the zero-edge benchmark](docs/img/grok_proposals_vs_zero_edge.png)
 
 ## Roadmap
 
-Planned work, all intended to run with Grok:
-
-1. **Grok API hypothesis agent** — propose new families and parameterisations, run them through the same frozen protocol (in-sample selection, out-of-sample test, zero-edge benchmark), and keep only what actually beats the benchmark.
+1. **Grok research agent** — done, in this repository (manual chat or xAI API). Next: keep only proposals that actually beat the zero-edge benchmark out of sample, and feed those back into a later search.
 2. **Auto-generated Pine** — emit a TradingView script from a frozen candidate spec, then compare it to the Python engine (the current Pine files were ported by hand and are unverified).
-3. **Nightly research runs** — refresh data, re-run the search, and write a short log of what changed. No trade signals, no live orders.
+3. **Nightly research runs** — refresh data, re-run the search and the Grok agent, and write a short log of what changed. No trade signals, no live orders.
 
 ## Caveats
 

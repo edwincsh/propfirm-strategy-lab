@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "source": "grok.com chat (manual)",
+    "date": "2026-12-07",
+    "written_at_local": "2026-12-07 19:49",
+    "model": null,
+    "n_proposals_returned": 5,
+    "n_valid": 5,
+    "n_rejected": 0,
+    "data": "historical 5-minute grid (local; market data is not in the git repository)",
+    "note": "Grok proposals are hypotheses to test, not edges. Research only, not financial advice."
+  },
+  "results": [
+    {
+      "proposal": {
+        "id": "G1",
+        "rationale": "Extends the single-bar opening-drive idea by requiring a multi-bar sustained move and a modestly higher ADR threshold, testing whether additional confirmation reduces noise while preserving the same end-of-day exit and risk profile.",
+        "symbol": "NQ",
+        "family": "drive",
+        "kern": "k_drive",
+        "params": [
+          186.0,
+          4.0,
+          0.22,
+          0.0,
+          0.35,
+          0.0,
+          1.4,
+          263.0,
+          0.0
+        ],
+        "cfg": {
+          "risk_usd": 500.0,
+          "daily_profit_cap": 0.0,
+          "daily_loss_cap": 0.0,
+          "max_trades_day": 1
+        }
+      },
+      "ok": true,
+      "id": "G1",
+      "symbol": "NQ",
+      "family": "drive",
+      "kern": "k_drive",
+      "n_trades_oos": 825,
+      "n_trades_all": 1507,
+      "avg_R_oos": 0.129,
+      "oos_pass": {
+        "n_attempts": 2159,
+        "pass_pct": 40.1,
+        "fail_pct": 59.8,
+        "open_pct": 0.1,
+        "median_sessions": 17.0,
+        "w3_pct": 0.5,
+        "w5_pct": 2.5,
+        "w10_pct": 9.6
+      },
+      "oos_conservative": {
+        "n_attempts": 2159,
+        "pass_pct": 33.3,
+        "fail_pct": 66.7,
+        "open_pct": 0.0,
+        "median_sessions": 15.0,
+        "w3_pct": 0.5,
+        "w5_pct": 2.5,
+        "w10_pct": 9.2
+      },
+      "oos_zero_edge": {
+        "n_attempts": 2159,
+        "pass_pct": 28.8,
+        "fail_pct": 71.2,
+        "open_pct": 0.0,
+        "median_sessions": 16.0,
+        "w3_pct": 0.5,
+        "w5_pct": 2.4,
+        "w10_pct": 7.6
+      },
+      "oos_net_usd": 43822.33,
+      "oos_trade_days": 825,
+      "oos_range": "2018-01-02 to 2026-11-30",
+      "in_published_grid": false
+    },
+    {
+      "proposal": {
+        "id": "G2",
+        "rationale": "Tests a modest gap-fade hypothesis on NQ (threshold 0.35\u00d7ADR, short delay) to see whether overnight gaps that reverse early in the session offer a different failure mode from pure opening-drive or event rules.",
+        "symbol": "NQ",
+        "family": "gap_fade",
+        "kern": "k_gap",
+        "params": [
+          0.35,
+          0.0,
+          3.0,
+          0.45,
+          0.0,
+          1.2,
+          263.0,
+          0.0
+        ],
+        "cfg": {
+          "risk_usd": 450.0,
+          "daily_profit_cap": 0.0,
+          "daily_loss_cap": 600.0,
+          "max_trades_day": 1
+        }
+      },
+      "ok": true,
+      "id": "G2",
+      "symbol": "NQ",
+      "family": "gap_fade",
+      "kern": "k_gap",
+      "n_trades_oos": 975,
+      "n_trades_all": 1712,
+      "avg_R_oos": 0.023,
+      "oos_pass": {
+        "n_attempts": 2159,
+        "pass_pct": 16.7,
+        "fail_pct": 77.4,
+        "open_pct": 5.9,
+        "median_sessions": 25.0,
+        "w3_pct": 0.0,
+        "w5_pct": 0.0,
+        "w10_pct": 2.2
+      },
+      "oos_conservative": {
+        "n_attempts": 2159,
+        "pass_pct": 15.0,
+        "fail_pct": 81.4,
+        "open_pct": 3.6,
+        "median_sessions": 24.0,
+        "w3_pct": 0.0,
+        "w5_pct": 0.0,
+        "w10_pct": 2.2
+      },
+      "oos_zero_edge": {
+        "n_attempts": 2159,
+        "pass_pct": 15.7,
+        "fail_pct": 79.7,
+        "open_pct": 4.6,
+        "median_sessions": 25.0,
+        "w3_pct": 0.0,
+        "w5_pct": 0.0,
+        "w10_pct": 2.0
+      },
+      "oos_net_usd": 3540.7,
+      "oos_trade_days": 975,
+      "oos_range": "2018-01-02 to 2026-11-30",
+      "in_published_grid": false
+    },
+    {
+      "proposal": {
+        "id": "G3",
+        "rationale": "Explores a London-session sweep-and-reclaim on the London level with a small buffer and limited reclaim window, checking whether a non-US-session structural pattern behaves differently under the same evaluation constraints.",
+        "symbol": "NQ",
+        "family": "london_sweep",
+        "kern": "k_level",
+        "params": [
+          3.0,
+          1.0,
+          0.12,
+          4.0,
+          1.0,
+          0.4,
+          0.0,
+          1.5,
+          172.0,
+          192.0,
+          263.0,
+          0.0
+        ],
+        "cfg": {
+          "risk_usd": 500.0,
+          "daily_profit_cap": 0.0,
+          "daily_loss_cap": 0.0,
+          "max_trades_day": 2
+        }
+      },
+      "ok": true,
+      "id": "G3",
+      "symbol": "NQ",
+      "family": "london_sweep",
+      "kern": "k_level",
+      "n_trades_oos": 701,
+      "n_trades_all": 1317,
+      "avg_R_oos": 0.059,
+      "oos_pass": {
+        "n_attempts": 2159,
+        "pass_pct": 21.6,
+        "fail_pct": 72.2,
+        "open_pct": 6.2,
+        "median_sessions": 19.0,
+        "w3_pct": 0.1,
+        "w5_pct": 1.1,
+        "w10_pct": 4.3
+      },
+      "oos_conservative": {
+        "n_attempts": 2159,
+        "pass_pct": 18.2,
+        "fail_pct": 78.7,
+        "open_pct": 3.1,
+        "median_sessions": 19.0,
+        "w3_pct": 0.1,
+        "w5_pct": 1.1,
+        "w10_pct": 3.9
+      },
+      "oos_zero_edge": {
+        "n_attempts": 2159,
+        "pass_pct": 17.3,
+        "fail_pct": 76.3,
+        "open_pct": 6.4,
+        "median_sessions": 17.0,
+        "w3_pct": 0.1,
+        "w5_pct": 1.1,
+        "w10_pct": 3.8
+      },
+      "oos_net_usd": 13046.36,
+      "oos_trade_days": 701,
+      "oos_range": "2018-01-02 to 2026-11-30",
+      "in_published_grid": false
+    },
+    {
+      "proposal": {
+        "id": "G4",
+        "rationale": "Applies a short opening-range fade on GC (6-bar OR, opposite-extreme stop, modest R target) to test whether the same family that appeared in the NQ portfolio shows any differential behavior on gold under identical risk and exit rules.",
+        "symbol": "GC",
+        "family": "orb_fade",
+        "kern": "k_orb",
+        "params": [
+          186.0,
+          6.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          48.0,
+          252.0,
+          1.0,
+          0.0
+        ],
+        "cfg": {
+          "risk_usd": 400.0,
+          "daily_profit_cap": 0.0,
+          "daily_loss_cap": 0.0,
+          "max_trades_day": 1
+        }
+      },
+      "ok": true,
+      "id": "G4",
+      "symbol": "GC",
+      "family": "orb_fade",
+      "kern": "k_orb",
+      "n_trades_oos": 971,
+      "n_trades_all": 1405,
+      "avg_R_oos": -0.061,
+      "oos_pass": {
+        "n_attempts": 2060,
+        "pass_pct": 18.9,
+        "fail_pct": 81.1,
+        "open_pct": 0.0,
+        "median_sessions": 12.0,
+        "w3_pct": 0.2,
+        "w5_pct": 2.3,
+        "w10_pct": 7.8
+      },
+      "oos_conservative": {
+        "n_attempts": 2060,
+        "pass_pct": 15.4,
+        "fail_pct": 84.6,
+        "open_pct": 0.0,
+        "median_sessions": 10.0,
+        "w3_pct": 0.2,
+        "w5_pct": 2.3,
+        "w10_pct": 7.7
+      },
+      "oos_zero_edge": {
+        "n_attempts": 2060,
+        "pass_pct": 26.4,
+        "fail_pct": 73.6,
+        "open_pct": 0.0,
+        "median_sessions": 14.0,
+        "w3_pct": 0.4,
+        "w5_pct": 2.9,
+        "w10_pct": 9.2
+      },
+      "oos_net_usd": -25115.12,
+      "oos_trade_days": 971,
+      "oos_range": "2018-01-02 to 2026-11-30",
+      "in_published_grid": false
+    },
+    {
+      "proposal": {
+        "id": "G5",
+        "rationale": "Restricts the event-fade idea to NFP days only with a slightly higher minimum range filter and an ADR-based stop, testing whether isolating the higher-volatility event reduces dilution from mixed CPI/NFP days.",
+        "symbol": "NQ",
+        "family": "evt_nfp_fade",
+        "kern": "k_event",
+        "params": [
+          4.0,
+          3.0,
+          1.0,
+          0.25,
+          1.0,
+          0.45,
+          0.0,
+          1.1,
+          263.0
+        ],
+        "cfg": {
+          "risk_usd": 550.0,
+          "daily_profit_cap": 0.0,
+          "daily_loss_cap": 0.0,
+          "max_trades_day": 1
+        }
+      },
+      "ok": true,
+      "id": "G5",
+      "symbol": "NQ",
+      "family": "evt_nfp_fade",
+      "kern": "k_event",
+      "n_trades_oos": 83,
+      "n_trades_all": 161,
+      "avg_R_oos": 0.194,
+      "oos_pass": {
+        "n_attempts": 2159,
+        "pass_pct": 1.2,
+        "fail_pct": 13.4,
+        "open_pct": 85.4,
+        "median_sessions": 55.0,
+        "w3_pct": 0.0,
+        "w5_pct": 0.0,
+        "w10_pct": 0.0
+      },
+      "oos_conservative": {
+        "n_attempts": 2159,
+        "pass_pct": 1.2,
+        "fail_pct": 22.0,
+        "open_pct": 76.7,
+        "median_sessions": 55.0,
+        "w3_pct": 0.0,
+        "w5_pct": 0.0,
+        "w10_pct": 0.0
+      },
+      "oos_zero_edge": {
+        "n_attempts": 2159,
+        "pass_pct": 0.0,
+        "fail_pct": 22.8,
+        "open_pct": 77.2,
+        "median_sessions": null,
+        "w3_pct": 0.0,
+        "w5_pct": 0.0,
+        "w10_pct": 0.0
+      },
+      "oos_net_usd": 7047.87,
+      "oos_trade_days": 83,
+      "oos_range": "2018-01-02 to 2026-11-30",
+      "in_published_grid": false
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "source": "grok.com chat (manual)",
+    "date": "2026-12-07",
+    "written_at_local": "2026-12-07 19:49",
+    "model": null,
+    "n_proposals_returned": 5,
+    "n_valid": 5,
+    "n_rejected": 0,
+    "data": "historical 5-minute grid (local; market data is not in the git repository)",
+    "note": "Grok proposals are hypotheses to test, not edges. Research only, not financial advice."
+  },
+  "proposals": [
+    {
+      "id": "G1",
+      "rationale": "Extends the single-bar opening-drive idea by requiring a multi-bar sustained move and a modestly higher ADR threshold, testing whether additional confirmation reduces noise while preserving the same end-of-day exit and risk profile.",
+      "symbol": "NQ",
+      "family": "drive",
+      "kern": "k_drive",
+      "params": [
+        186.0,
+        4.0,
+        0.22,
+        0.0,
+        0.35,
+        0.0,
+        1.4,
+        263.0,
+        0.0
+      ],
+      "cfg": {
+        "risk_usd": 500.0,
+        "daily_profit_cap": 0.0,
+        "daily_loss_cap": 0.0,
+        "max_trades_day": 1
+      }
+    },
+    {
+      "id": "G2",
+      "rationale": "Tests a modest gap-fade hypothesis on NQ (threshold 0.35\u00d7ADR, short delay) to see whether overnight gaps that reverse early in the session offer a different failure mode from pure opening-drive or event rules.",
+      "symbol": "NQ",
+      "family": "gap_fade",
+      "kern": "k_gap",
+      "params": [
+        0.35,
+        0.0,
+        3.0,
+        0.45,
+        0.0,
+        1.2,
+        263.0,
+        0.0
+      ],
+      "cfg": {
+        "risk_usd": 450.0,
+        "daily_profit_cap": 0.0,
+        "daily_loss_cap": 600.0,
+        "max_trades_day": 1
+      }
+    },
+    {
+      "id": "G3",
+      "rationale": "Explores a London-session sweep-and-reclaim on the London level with a small buffer and limited reclaim window, checking whether a non-US-session structural pattern behaves differently under the same evaluation constraints.",
+      "symbol": "NQ",
+      "family": "london_sweep",
+      "kern": "k_level",
+      "params": [
+        3.0,
+        1.0,
+        0.12,
+        4.0,
+        1.0,
+        0.4,
+        0.0,
+        1.5,
+        172.0,
+        192.0,
+        263.0,
+        0.0
+      ],
+      "cfg": {
+        "risk_usd": 500.0,
+        "daily_profit_cap": 0.0,
+        "daily_loss_cap": 0.0,
+        "max_trades_day": 2
+      }
+    },
+    {
+      "id": "G4",
+      "rationale": "Applies a short opening-range fade on GC (6-bar OR, opposite-extreme stop, modest R target) to test whether the same family that appeared in the NQ portfolio shows any differential behavior on gold under identical risk and exit rules.",
+      "symbol": "GC",
+      "family": "orb_fade",
+      "kern": "k_orb",
+      "params": [
+        186.0,
+        6.0,
+        0.0,
+        0.0,
+        0.0,
+        1.3,
+        48.0,
+        252.0,
+        1.0,
+        0.0
+      ],
+      "cfg": {
+        "risk_usd": 400.0,
+        "daily_profit_cap": 0.0,
+        "daily_loss_cap": 0.0,
+        "max_trades_day": 1
+      }
+    },
+    {
+      "id": "G5",
+      "rationale": "Restricts the event-fade idea to NFP days only with a slightly higher minimum range filter and an ADR-based stop, testing whether isolating the higher-volatility event reduces dilution from mixed CPI/NFP days.",
+      "symbol": "NQ",
+      "family": "evt_nfp_fade",
+      "kern": "k_event",
+      "params": [
+        4.0,
+        3.0,
+        1.0,
+        0.25,
+        1.0,
+        0.45,
+        0.0,
+        1.1,
+        263.0
+      ],
+      "cfg": {
+        "risk_usd": 550.0,
+        "daily_profit_cap": 0.0,
+        "daily_loss_cap": 0.0,
+        "max_trades_day": 1
+      }
+    }
+  ],
+  "rejected": []
+}
