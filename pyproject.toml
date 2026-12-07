@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "propfirm-strategy-lab"
+version = "0.1.0"
+description = "Research lab for testing futures strategies against Flex 25k-style prop-firm evaluation rules."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Edwin Cheung" }]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.0",
+  "numba>=0.59",
+  "pyarrow>=14",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+data = ["yfinance"]
+
+[tool.setuptools.packages.find]
+include = ["propfirm_lab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

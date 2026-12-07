@@ -1,0 +1,108 @@
+{
+ "1": {
+  "families": [
+   "orb_fade"
+  ],
+  "cfg": {
+   "risk_usd": 300,
+   "daily_profit_cap": 0,
+   "daily_loss_cap": 0,
+   "max_trades_day": 1
+  },
+  "IS_pass_eod": 34.0,
+  "IS_pass_conservative": 29.61111111111111,
+  "OOS_pass_eod": 26.030569708198243,
+  "OOS_fail_eod": 73.96943029180176,
+  "OOS_open_eod": 0.0,
+  "OOS_pass_conservative": 20.704029643353405,
+  "median_sessions_to_pass": 18.0,
+  "OOS_net_usd": -5001.500000000002
+ },
+ "2": {
+  "families": [
+   "orb_fade",
+   "pdhl_sweep"
+  ],
+  "cfg": {
+   "risk_usd": 200,
+   "daily_profit_cap": 450,
+   "daily_loss_cap": 0,
+   "max_trades_day": 3
+  },
+  "IS_pass_eod": 35.16666666666667,
+  "IS_pass_conservative": 33.111111111111114,
+  "OOS_pass_eod": 25.382121352478,
+  "OOS_fail_eod": 71.3756368689208,
+  "OOS_open_eod": 3.2422417786012043,
+  "OOS_pass_conservative": 22.37146827234831,
+  "median_sessions_to_pass": 25.0,
+  "OOS_net_usd": -3100.191249999946
+ },
+ "3": {
+  "families": [
+   "orb_fade",
+   "pdhl_sweep",
+   "drive"
+  ],
+  "cfg": {
+   "risk_usd": 200,
+   "daily_profit_cap": 450,
+   "daily_loss_cap": 0,
+   "max_trades_day": 3
+  },
+  "IS_pass_eod": 38.05555555555556,
+  "IS_pass_conservative": 36.22222222222222,
+  "OOS_pass_eod": 29.782306623436778,
+  "OOS_fail_eod": 65.0301065308013,
+  "OOS_open_eod": 5.187586845761927,
+  "OOS_pass_conservative": 27.60537285780454,
+  "median_sessions_to_pass": 24.0,
+  "OOS_net_usd": 6201.452500000058
+ },
+ "4": {
+  "families": [
+   "orb_fade",
+   "pdhl_sweep",
+   "drive",
+   "drive_fade"
+  ],
+  "cfg": {
+   "risk_usd": 200,
+   "daily_profit_cap": 450,
+   "daily_loss_cap": 500,
+   "max_trades_day": 3
+  },
+  "IS_pass_eod": 36.44444444444444,
+  "IS_pass_conservative": 33.33333333333333,
+  "OOS_pass_eod": 23.94627142195461,
+  "OOS_fail_eod": 75.91477535896249,
+  "OOS_open_eod": 0.13895321908290875,
+  "OOS_pass_conservative": 21.58406669754516,
+  "median_sessions_to_pass": 15.0,
+  "OOS_net_usd": -8355.162499999919
+ },
+ "6": {
+  "families": [
+   "orb_fade",
+   "pdhl_sweep",
+   "drive",
+   "drive_fade",
+   "evt_cpi_nfp_fade",
+   "london_sweep"
+  ],
+  "cfg": {
+   "risk_usd": 200,
+   "daily_profit_cap": 450,
+   "daily_loss_cap": 0,
+   "max_trades_day": 1
+  },
+  "IS_pass_eod": 25.055555555555554,
+  "IS_pass_conservative": 21.88888888888889,
+  "OOS_pass_eod": 30.245484020379802,
+  "OOS_fail_eod": 64.42797591477536,
+  "OOS_open_eod": 5.326540064844836,
+  "OOS_pass_conservative": 27.188513200555814,
+  "median_sessions_to_pass": 24.0,
+  "OOS_net_usd": 9655.592499999904
+ }
+}

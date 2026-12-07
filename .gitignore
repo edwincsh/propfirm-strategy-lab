@@ -1,0 +1,26 @@
+# data and derived caches: never commit market data
+data/raw/
+data/clean/
+data/work/
+sample_run/
+*.parquet
+*.pkl
+*.npz
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.numba_cache/
+build/
+dist/
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+.env
+*.log

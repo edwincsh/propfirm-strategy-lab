@@ -1,0 +1,94 @@
+//@version=5
+// STATUS: research port of the Python engine in ../propfirm_lab. Not verified in TradingView's Strategy Tester - it may need small syntax fixes, and fills / figures will differ somewhat from the 5-minute Python simulation. Not financial advice.
+// ============================================================================================================
+// T2  NQ DONCHIAN + VWAP BURST  -  the "fast lottery" candidate for the Flex-25k-style evaluation (research only)
+// Symbol : CME_MINI:MNQ1!  on a 5-minute chart.
+// Idea   : between 10:00 and 15:00 ET, when a 5-min bar closes above the previous 12-bar high AND above the RTH VWAP (or below the
+//          previous 12-bar low and below VWAP) go with it. Stop 0.30 x ADR20, no target (time exit 15:55 ET), max 2 entries a day,
+//          risk-based size ($800 default, max 20 micros). The day is closed and locked once the day's P&L reaches +$450 (keeps one day
+//          below the 40% consistency limit). This is the fastest-passing variant found (median 3 sessions when it passes) but it passes
+//          only ~25% of attempts and FAILS the conservative 'intraday $1,000 below high-water-mark' test most of the time.
+// Chosen on 2010-2017 only; frozen and tested 2018-2026.
+// ============================================================================================================
+strategy("T2 NQ Donchian-VWAP burst (Flex-25k-style fast lottery)", overlay=true, initial_capital=25000, currency=currency.USD,
+     default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, calc_on_every_tick=false, process_orders_on_close=false,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.65, slippage=1, margin_long=0, margin_short=0)
+
+riskUsd = input.float(800.0, "Risk per trade ($)", minval=50, step=50)
+nBars   = input.int(12, "Breakout lookback (bars)", minval=2)
+stopAdr = input.float(0.30, "Stop (x ADR20)", step=0.01)
+dayCap  = input.float(450.0, "Daily profit cap ($, 0 = off)", step=50)
+maxTr   = input.int(2, "Max entries per day", minval=1)
+useLimit= input.bool(true, "Cap contracts at 20 micros (= 2 minis), a typical Flex-25k limit")
+NY = "America/New_York"
+
+inRTH = not na(time("5", "0930-1600", NY))
+rthStart = inRTH and not inRTH[1]
+rthEnd   = (not inRTH) and inRTH[1]
+var float rHi = na
+var float rLo = na
+var array<float> rngs = array.new_float()
+var float cv = 0.0
+var float cpv = 0.0
+if rthStart
+    rHi := high
+    rLo := low
+    cv := 0.0
+    cpv := 0.0
+else if inRTH
+    rHi := math.max(rHi, high)
+    rLo := math.min(rLo, low)
+if inRTH
+    v = math.max(nz(volume), 1.0)
+    cv  += v
+    cpv += v * hlc3
+if rthEnd and not na(rHi)
+    array.push(rngs, rHi - rLo)
+    if array.size(rngs) > 20
+        array.shift(rngs)
+adr = array.size(rngs) >= 20 ? array.avg(rngs) : na
+vw  = cv > 0 ? cpv / cv : na
+
+hh = hour(time, NY)
+mm = minute(time, NY)
+minOfDay = hh * 60 + mm
+var int nTr = 0
+var bool locked = false
+var float netAtOpen = 0.0
+if rthStart
+    nTr := 0
+    locked := false
+    netAtOpen := strategy.netprofit
+
+// daily cap: realised + open P&L since the RTH open
+dayPnl = strategy.netprofit - netAtOpen + strategy.openprofit
+if dayCap > 0 and not locked and inRTH and dayPnl >= dayCap
+    locked := true
+    strategy.close_all(comment="day cap")
+
+tick = syminfo.mintick
+pv   = syminfo.pointvalue
+maxQ = useLimit ? math.max(1, math.floor(20 * 2.0 / pv)) : 1000
+
+hiN = ta.highest(high, nBars)[1]
+loN = ta.lowest(low, nBars)[1]
+canTrade = inRTH and minOfDay >= 600 and minOfDay < 900 and not locked and nTr < maxTr and strategy.position_size == 0 and not na(adr) and not na(vw)
+longSig  = close > hiN and close > vw
+shortSig = close < loN and close < vw
+if canTrade and (longSig or shortSig)
+    dir   = longSig ? 1 : -1
+    est   = close
+    stopP = est - dir * stopAdr * adr
+    riskP = stopAdr * adr + tick
+    per1  = riskP * pv + tick * pv + 1.30
+    q     = int(math.floor(riskUsd / per1))
+    q    := math.min(q, int(maxQ))
+    if q < 1 and per1 <= riskUsd * 1.5
+        q := 1
+    if q >= 1
+        nTr += 1
+        strategy.entry(dir > 0 ? "L" : "S", dir > 0 ? strategy.long : strategy.short, qty=q)
+        strategy.exit("x", dir > 0 ? "L" : "S", stop=stopP)
+
+if hh == 15 and mm == 50
+    strategy.close_all(comment="time")

@@ -1,0 +1,71 @@
+//@version=5
+// STATUS: research port of the Python engine in ../propfirm_lab. Not verified in TradingView's Strategy Tester - it may need small syntax fixes, and fills / figures will differ somewhat from the 5-minute Python simulation. Not financial advice.
+// NQ/MNQ First-Hour Trend  (research copy of strategies/s6_first_hour_trend.py, th = 0.2)
+// Chart: NQ1! or MNQ1!, 5-minute, exchange time irrelevant (all clock logic uses America/New_York).
+// Rules: at the close of the 10:25 ET bar (= 10:30), if (close - 09:30 open) > th x 20-day avg RTH range AND
+// price is in the top 25% of the 09:30-10:30 range -> long at the 10:30 bar open (mirror for shorts).
+// Stop = first-hour midpoint. Exit at the 15:55 ET bar open. Hard flat at 16:40 ET as a prop-firm safety net.
+// Sizing: fixed $ risk / (stop distance x point value + $1.50) contracts, capped at maxQty. Research only.
+strategy("NQ First-Hour Trend (research)", overlay = true, initial_capital = 25000,
+     default_qty_type = strategy.fixed, default_qty_value = 1, pyramiding = 0,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.75,  // $1.50 round trip
+     slippage = 1, process_orders_on_close = false, calc_on_every_tick = false)
+
+th        = input.float(0.20, "Move threshold (x 20-day RTH range)", step = 0.05)
+riskUSD   = input.float(200, "Risk per trade ($)")
+maxQty    = input.int(20, "Max contracts (20 for MNQ, 2 for NQ)")
+startDate = input.time(timestamp("2018-01-01T00:00:00"), "Trade from")
+TZ = "America/New_York"
+
+tod = hour(time, TZ) * 60 + minute(time, TZ)
+var float rthOpen = na
+var float rthHi = na
+var float rthLo = na
+var float fhHi = na
+var float fhLo = na
+var ranges = array.new_float()
+
+if tod == 570
+    rthOpen := open
+    rthHi := high
+    rthLo := low
+    fhHi := high
+    fhLo := low
+else if tod > 570 and tod < 960 and not na(rthOpen)
+    rthHi := math.max(rthHi, high)
+    rthLo := math.min(rthLo, low)
+    if tod < 630
+        fhHi := math.max(fhHi, high)
+        fhLo := math.min(fhLo, low)
+if tod == 955 and not na(rthHi)
+    array.push(ranges, rthHi - rthLo)
+    if array.size(ranges) > 20
+        array.shift(ranges)
+
+// ADR uses the PREVIOUS 20 completed RTH sessions (today's range is pushed at 15:55, after any entry)
+adr = array.size(ranges) >= 20 ? array.avg(ranges) : na
+
+if tod == 625 and time >= startDate and not na(adr) and not na(rthOpen) and strategy.position_size == 0
+    rng = fhHi - fhLo
+    if rng > 0
+        pos  = (close - fhLo) / rng
+        move = close - rthOpen
+        mid  = (fhHi + fhLo) / 2
+        dist = math.abs(close - mid)
+        qty  = math.min(maxQty, math.floor(riskUSD / (dist * syminfo.pointvalue + 1.5)))
+        if qty >= 1 and move > th * adr and pos >= 0.75
+            strategy.entry("L", strategy.long, qty = qty)
+            strategy.exit("L-stop", "L", stop = mid)
+        else if qty >= 1 and move < -th * adr and pos <= 0.25
+            strategy.entry("S", strategy.short, qty = qty)
+            strategy.exit("S-stop", "S", stop = mid)
+
+// time exit: order placed at the close of the 15:50 bar -> filled at the 15:55 bar open
+if tod == 950
+    strategy.close_all("15:55 exit")
+// safety net: never hold into 16:45 ET (prop firm) or overnight
+if tod >= 1000 and tod < 1080 and strategy.position_size != 0
+    strategy.close_all("hard flat")
+
+plot(tod >= 570 and tod < 960 ? fhHi : na, "1st-hour high", color.new(color.teal, 40), style = plot.style_linebr)
+plot(tod >= 570 and tod < 960 ? fhLo : na, "1st-hour low", color.new(color.orange, 40), style = plot.style_linebr)

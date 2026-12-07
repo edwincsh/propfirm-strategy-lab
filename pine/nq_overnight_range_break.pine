@@ -1,0 +1,71 @@
+//@version=5
+// STATUS: research port of the Python engine in ../propfirm_lab. Not verified in TradingView's Strategy Tester - it may need small syntax fixes, and fills / figures will differ somewhat from the 5-minute Python simulation. Not financial advice.
+// NQ/MNQ Overnight-Range Break  (research copy of strategies/s3_overnight_break.py, stop 0.15 ADR, no target)
+// Chart: NQ1! or MNQ1!, 5-minute, EXTENDED HOURS ON (needed for the 18:00-09:30 ET overnight range).
+// Rules: overnight range = 18:00 -> 09:30 ET. From 09:30 to 11:30 ET, the first 5-min close above the overnight
+// high (below the low) -> enter long (short) at the next bar open. Stop = 0.15 x 20-day avg RTH range from entry.
+// Exit at the 15:55 ET bar open; hard flat at 16:40 ET. One trade per day. Research only.
+strategy("NQ Overnight Range Break (research)", overlay = true, initial_capital = 25000,
+     default_qty_type = strategy.fixed, default_qty_value = 1, pyramiding = 0,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.75,
+     slippage = 1, process_orders_on_close = false, calc_on_every_tick = false)
+
+stopADR   = input.float(0.15, "Stop (x 20-day RTH range)", step = 0.05)
+riskUSD   = input.float(200, "Risk per trade ($)")
+maxQty    = input.int(20, "Max contracts (20 for MNQ, 2 for NQ)")
+startDate = input.time(timestamp("2018-01-01T00:00:00"), "Trade from")
+TZ = "America/New_York"
+
+tod = hour(time, TZ) * 60 + minute(time, TZ)
+var float onHi = na
+var float onLo = na
+var int onBars = 0
+var float rthHi = na
+var float rthLo = na
+var bool done = true
+var ranges = array.new_float()
+
+if tod == 1080                                   // 18:00 ET: new Globex session
+    onHi := high
+    onLo := low
+    onBars := 1
+    done := false
+else if (tod > 1080 or tod < 570) and not na(onHi)
+    onHi := math.max(onHi, high)
+    onLo := math.min(onLo, low)
+    onBars += 1
+if tod == 570
+    rthHi := high
+    rthLo := low
+else if tod > 570 and tod < 960 and not na(rthHi)
+    rthHi := math.max(rthHi, high)
+    rthLo := math.min(rthLo, low)
+if tod == 955 and not na(rthHi)
+    array.push(ranges, rthHi - rthLo)
+    if array.size(ranges) > 20
+        array.shift(ranges)
+adr = array.size(ranges) >= 20 ? array.avg(ranges) : na
+
+if tod >= 570 and tod < 690 and not done and onBars >= 100 and not na(adr) and time >= startDate and strategy.position_size == 0
+    side = close > onHi ? 1 : close < onLo ? -1 : 0
+    if side != 0
+        done := true
+        risk = stopADR * adr
+        qty  = math.min(maxQty, math.floor(riskUSD / (risk * syminfo.pointvalue + 1.5)))
+        if qty >= 1
+            if side > 0
+                strategy.entry("L", strategy.long, qty = qty)
+                strategy.exit("L-stop", "L", stop = close - risk)
+            else
+                strategy.entry("S", strategy.short, qty = qty)
+                strategy.exit("S-stop", "S", stop = close + risk)
+if tod >= 690 and tod < 960
+    done := true
+
+if tod == 950
+    strategy.close_all("15:55 exit")
+if tod >= 1000 and tod < 1080 and strategy.position_size != 0
+    strategy.close_all("hard flat")
+
+plot(tod >= 570 and tod < 960 ? onHi : na, "Overnight high", color.new(color.teal, 40), style = plot.style_linebr)
+plot(tod >= 570 and tod < 960 ? onLo : na, "Overnight low", color.new(color.orange, 40), style = plot.style_linebr)

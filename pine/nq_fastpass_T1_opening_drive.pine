@@ -1,0 +1,74 @@
+//@version=5
+// STATUS: research port of the Python engine in ../propfirm_lab. Not verified in TradingView's Strategy Tester - it may need small syntax fixes, and fills / figures will differ somewhat from the 5-minute Python simulation. Not financial advice.
+// ============================================================================================================
+// T1  NQ OPENING-DRIVE TREND  -  Flex-25k-style fast-pass research strategy  (research only, no live automation)
+// Symbol : CME_MINI:MNQ1!  (micro, $2/pt)  - put on a 5-minute chart. Exchange time zone is handled in code (America/New_York).
+// Idea   : if the first 5-minute bar of the cash session (09:30-09:35 ET) moves >= 0.15 x ADR20, join that direction at 09:35.
+//          Stop 0.30 x ADR20, target 1R, flat by 15:55 ET. One trade per day. Risk-based size (default $500, max 20 micros).
+// Chosen on 2010-2017 only; frozen and tested 2018-2026 (see the repo README). ADR20 = mean RTH (09:30-16:00) range of the last 20 sessions.
+// Modelling notes: entry = next bar open, +1 tick slippage; targets are limit orders; stop-market with 1 tick slippage; $0.65 per contract per side.
+// ============================================================================================================
+strategy("T1 NQ opening-drive (Flex-25k-style fast-pass)", overlay=true, initial_capital=25000, currency=currency.USD,
+     default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, calc_on_every_tick=false, process_orders_on_close=false,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.65, slippage=1, margin_long=0, margin_short=0)
+
+riskUsd = input.float(500.0, "Risk per trade ($)", minval=50, step=50)
+th      = input.float(0.15, "Drive threshold (x ADR20)", step=0.01)
+stopAdr = input.float(0.30, "Stop (x ADR20)", step=0.01)
+rr      = input.float(1.0,  "Target (R multiple)", step=0.25)
+useLimit= input.bool(true, "Cap contracts at 20 micros (= 2 minis), a typical Flex-25k limit")
+NY = "America/New_York"
+
+// ---- ADR20 (RTH ranges) ----------------------------------------------------------------------------------
+inRTH = not na(time("5", "0930-1600", NY))
+rthStart = inRTH and not inRTH[1]
+rthEnd   = (not inRTH) and inRTH[1]
+var float rHi = na
+var float rLo = na
+var array<float> rngs = array.new_float()
+if rthStart
+    rHi := high
+    rLo := low
+else if inRTH
+    rHi := math.max(rHi, high)
+    rLo := math.min(rLo, low)
+if rthEnd and not na(rHi)
+    array.push(rngs, rHi - rLo)
+    if array.size(rngs) > 20
+        array.shift(rngs)
+adr = array.size(rngs) >= 20 ? array.avg(rngs) : na
+
+// ---- logic -----------------------------------------------------------------------------------------------
+hh = hour(time, NY)
+mm = minute(time, NY)
+bar0930 = hh == 9 and mm == 30
+var bool traded = false
+if rthStart
+    traded := false
+
+tick = syminfo.mintick
+pv   = syminfo.pointvalue
+maxQ = useLimit ? math.max(1, math.floor(20 * 2.0 / pv)) : 1000
+
+if bar0930 and not traded and not na(adr) and strategy.position_size == 0
+    mv = close - open
+    if math.abs(mv) >= th * adr
+        dir   = mv > 0 ? 1 : -1
+        est   = close                                   // proxy for the 09:35 open
+        stopP = est - dir * stopAdr * adr
+        riskP = stopAdr * adr + tick
+        entryP= est + dir * tick
+        tgtP  = entryP + dir * rr * riskP
+        per1  = riskP * pv + tick * pv + 1.30            // $ at risk per contract incl. exit slippage and commission
+        q     = int(math.floor(riskUsd / per1))
+        q    := math.min(q, int(maxQ))
+        if q < 1 and per1 <= riskUsd * 1.5
+            q := 1
+        if q >= 1
+            traded := true
+            strategy.entry(dir > 0 ? "L" : "S", dir > 0 ? strategy.long : strategy.short, qty=q)
+            strategy.exit("x", dir > 0 ? "L" : "S", stop=stopP, limit=tgtP)
+
+// flat before the cash close: order is sent on the 15:50 bar and fills at the 15:55 open
+if hh == 15 and mm == 50
+    strategy.close_all(comment="time")
